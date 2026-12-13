@@ -5,7 +5,7 @@
     window.huyamba_lampa_plugin = true;
 
     var BASE = 'https://ru.huyamba.name';
-    var VERSION = '1.0.4';
+    var VERSION = '1.0.5';
 
     function notify(text) {
         if (window.Lampa && Lampa.Noty) Lampa.Noty.show(text);
@@ -137,7 +137,7 @@
                 (item.image ? '<img src="' + item.image.replace(/"/g, '&quot;') + '" style="width:100%;height:100%;object-fit:cover;">' : '') +
                 '</div><div class="card__title" style="white-space:normal;max-height:3em;overflow:hidden;">' +
                 $('<div>').text(item.title).html() + '</div></div>');
-            el.on('hover:enter hover:click', function () {
+            el.on('hover:enter click', function () {
                 if (kind === 'categories' || kind === 'models' || kind === 'photos') {
                     openScreen(item.url, item.title, kind === 'categories' ? 'videos' : kind);
                 } else {
@@ -164,7 +164,7 @@
             ];
             actions.forEach(function (a) {
                 var b = $('<div class="selector full-start__button" style="display:inline-block;margin:.5em;padding:.8em 1.2em;">' + a[0] + '</div>');
-                b.on('hover:enter hover:click', function () { openScreen(a[1], a[0], a[2]); });
+                b.on('hover:enter click', function () { openScreen(a[1], a[0], a[2]); });
                 menu.append(b);
             });
 
@@ -172,7 +172,7 @@
             var input = searchBox.find('input');
             input.val(search);
             var searchButton = $('<div class="selector full-start__button" style="display:inline-block;margin:.5em;padding:.8em 1.2em;">Найти</div>');
-            searchButton.on('hover:enter hover:click', function () {
+            searchButton.on('hover:enter click', function () {
                 var q = input.val();
                 if (q) {
                     var searchUrl = BASE + '/?s=' + encodeURIComponent(q);
@@ -208,7 +208,7 @@
                     scroll.append(grid);
                 }
                 var next = $('<div class="selector full-start__button" style="margin:1em;padding:1em;">Следующая страница →</div>');
-                next.on('hover:enter hover:click', function () {
+                next.on('hover:enter click', function () {
                     var nextUrl = currentUrl.replace(/\/page\/\d+\/?$/, '').replace(/\/$/, '') + '/page/' + (page + 1) + '/';
                     openScreen(nextUrl, title + ' — ' + (page + 1), mode);
                 });
@@ -228,7 +228,7 @@
             load();
             return this.render();
         };
-        this.start = function () {};
+        this.start = function () { Lampa.Controller.toggle('content'); };
         this.stop = function () {};
         this.render = function () { return scroll.render(); };
         this.destroy = function () {
@@ -276,7 +276,7 @@
                     $('<div>').text(item.title || 'Видео').html() +
                     '</div><div class="full-start__details">Источник: ru.huyamba.name</div></div>');
                 var play = $('<div class="selector full-start__button" style="margin:1em 0;padding:1em 1.5em;">▶ Смотреть во встроенном плеере Lampa</div>');
-                play.on('hover:enter hover:click', function () { playFrom(html, 0); });
+                play.on('hover:enter click', function () { playFrom(html, 0); });
                 var descText = '';
                 var desc = doc.querySelector('meta[name="description"]');
                 if (desc) descText = desc.getAttribute('content') || '';
@@ -284,7 +284,7 @@
                     $('<div>').text(descText).html() + '</div>');
                 scroll.append(heading).append(play).append(description);
                 var back = $('<div class="selector full-start__button" style="margin:1em;padding:1em;">Открыть страницу сайта</div>');
-                back.on('hover:enter hover:click', function () {
+                back.on('hover:enter click', function () {
                     if (Lampa.Platform && Lampa.Platform.openUrl) { Lampa.Platform.openUrl(item.url); return; }
                     window.open(item.url, '_blank');
                 });
@@ -309,7 +309,7 @@
             Lampa.Component.add('huyamba_detail', HuyambaDetail);
         }
         var btn = $('<li class="menu__item selector"><div class="menu__ico"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h16v16H4z"/></svg></div><div class="menu__text">ХУЯМБА</div></li>');
-        btn.on('hover:enter hover:click', function () {
+        btn.on('hover:enter click', function () {
             Lampa.Activity.push({
                 url: '', title: 'ХУЯМБА', component: 'huyamba_lampa',
                 target: BASE + '/videos/', mode: 'videos', page: 1
