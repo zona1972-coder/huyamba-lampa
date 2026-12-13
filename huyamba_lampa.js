@@ -5,7 +5,7 @@
     window.huyamba_lampa_plugin = true;
 
     var BASE = 'https://ru.huyamba.name';
-    var VERSION = '1.0.5';
+    var VERSION = '1.0.6';
 
     function notify(text) {
         if (window.Lampa && Lampa.Noty) Lampa.Noty.show(text);
@@ -119,6 +119,12 @@
         var title = object.title || 'ХУЯМБА';
         var search = object.search || '';
 
+        function refreshFocus() {
+            var root = scroll.render();
+            Lampa.Controller.collectionSet(root);
+            Lampa.Controller.collectionFocus(false, root);
+        }
+
         function status(text) {
             if (self.activity && self.activity.loader) self.activity.loader(false);
             if (self.activity && self.activity.empty) self.activity.empty(text || 'Ничего не найдено');
@@ -213,6 +219,7 @@
                     openScreen(nextUrl, title + ' — ' + (page + 1), mode);
                 });
                 scroll.append(next);
+                refreshFocus();
             }, function (err) {
                 if (!alive) return;
                 self.activity.loader(false);
@@ -220,6 +227,7 @@
                     '. ' + (err && (err.statusText || err.message) ? (err.statusText || err.message) : '');
                 var diag = $('<div class="card" style="padding:2em;white-space:normal;"></div>').text(message);
                 scroll.append(diag);
+                refreshFocus();
             }, null, { dataType: 'text' });
         }
 
@@ -228,7 +236,7 @@
             load();
             return this.render();
         };
-        this.start = function () { Lampa.Controller.toggle('content'); };
+        this.start = function () { refreshFocus(); };
         this.stop = function () {};
         this.render = function () { return scroll.render(); };
         this.destroy = function () {
