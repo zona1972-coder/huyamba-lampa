@@ -5,7 +5,7 @@
     window.huyamba_lampa_plugin = true;
 
     var BASE = 'https://ru.huyamba.name';
-    var VERSION = '1.0.2';
+    var VERSION = '1.0.3';
 
     function notify(text) {
         if (window.Lampa && Lampa.Noty) Lampa.Noty.show(text);
@@ -100,7 +100,7 @@
     function request(url, success, error) {
         var net = new Lampa.Reguest();
         net.timeout(20000);
-        net.native(url, function (html) {
+        net.silent(url, function (html) {
             success(String(html || ''), net);
         }, function (e) {
             if (error) error(e, net);
@@ -185,7 +185,7 @@
 
         function load() {
             self.activity.loader(true);
-            net.native(currentUrl, function (html) {
+            net.silent(currentUrl, function (html) {
                 if (!alive) return;
                 self.activity.loader(false);
                 var items = extractItems(html, mode);
@@ -243,7 +243,7 @@
             }
             var frame = depth < 2 ? extractFrame(html) : '';
             if (frame) {
-                net.native(frame, function (frameHtml) {
+                net.silent(frame, function (frameHtml) {
                     if (alive) playFrom(frameHtml, depth + 1);
                 }, function () {
                     notify('Не удалось получить прямую ссылку на видео.');
@@ -255,7 +255,7 @@
 
         this.create = function () {
             self.activity.loader(true);
-            net.native(item.url, function (html) {
+            net.silent(item.url, function (html) {
                 if (!alive) return;
                 self.activity.loader(false);
                 var doc = document.createElement('div');
