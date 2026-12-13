@@ -5,7 +5,7 @@
     window.huyamba_lampa_plugin = true;
 
     var BASE = 'https://ru.huyamba.name';
-    var VERSION = '1.0.7';
+    var VERSION = '1.0.8';
 
     function notify(text) {
         if (window.Lampa && Lampa.Noty) Lampa.Noty.show(text);
@@ -111,6 +111,7 @@
     function HuyambaScreen(object) {
         var self = this;
         var net = new Lampa.Reguest();
+        net.timeout(25000);
         var scroll = new Lampa.Scroll({ mask: true, over: true });
         var alive = true;
         var page = object.page || 1;
@@ -228,9 +229,19 @@
             }, function (err) {
                 if (!alive) return;
                 self.activity.loader(false);
-                var message = 'Запрос не выполнен. Код: ' + (err && err.status ? err.status : 'неизвестен') +
-                    '. ' + (err && (err.statusText || err.message) ? (err.statusText || err.message) : '');
-                var diag = $('<div class="card" style="padding:2em;white-space:normal;"></div>').text(message);
+                var statusCode = err && typeof err.status !== 'undefined' ? err.status : 'нет';
+                var statusText = err && (err.statusText || err.message) ? (err.statusText || err.message) : 'не указано';
+                var responseText = err && err.responseText ? String(err.responseText).replace(/\\s+/g, ' ').slice(0, 700) : '';
+                var responseUrl = err && err.responseURL ? err.responseURL : currentUrl;
+                var readyState = err && typeof err.readyState !== 'undefined' ? err.readyState : 'нет';
+                var message = 'ДИАГНОСТИКА ХУЯМБА v' + VERSION +
+                    '\\nHTTP status: ' + statusCode +
+                    '\\nstatusText: ' + statusText +
+                    '\\nreadyState: ' + readyState +
+                    '\\nURL: ' + responseUrl +
+                    (statusCode === 0 || statusCode === 'нет' ? '\\nВозможны CORS, DNS, TLS или блокировка запроса приложением.' : '') +
+                    (responseText ? '\\nОтвет сервера: ' + responseText : '\\nТело ответа: отсутствует');
+                var diag = $('<div class="card" style="padding:2em;white-space:pre-wrap;overflow-wrap:anywhere;"></div>').text(message);
                 scroll.append(diag);
                 refreshFocus();
             }, null, { dataType: 'text' });
