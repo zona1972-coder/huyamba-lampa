@@ -5,7 +5,7 @@
     window.huyamba_lampa_plugin = true;
 
     var BASE = 'https://ru.huyamba.name';
-    var VERSION = '1.0.6';
+    var VERSION = '1.0.7';
 
     function notify(text) {
         if (window.Lampa && Lampa.Noty) Lampa.Noty.show(text);
@@ -118,11 +118,12 @@
         var mode = object.mode || 'videos';
         var title = object.title || 'ХУЯМБА';
         var search = object.search || '';
+        var lastFocused = false;
 
         function refreshFocus() {
             var root = scroll.render();
             Lampa.Controller.collectionSet(root);
-            Lampa.Controller.collectionFocus(false, root);
+            Lampa.Controller.collectionFocus(lastFocused || false, root);
         }
 
         function status(text) {
@@ -143,6 +144,7 @@
                 (item.image ? '<img src="' + item.image.replace(/"/g, '&quot;') + '" style="width:100%;height:100%;object-fit:cover;">' : '') +
                 '</div><div class="card__title" style="white-space:normal;max-height:3em;overflow:hidden;">' +
                 $('<div>').text(item.title).html() + '</div></div>');
+            el.on('hover:focus', function () { lastFocused = el; scroll.update(el); });
             el.on('hover:enter click', function () {
                 if (kind === 'categories' || kind === 'models' || kind === 'photos') {
                     openScreen(item.url, item.title, kind === 'categories' ? 'videos' : kind);
@@ -170,6 +172,7 @@
             ];
             actions.forEach(function (a) {
                 var b = $('<div class="selector full-start__button" style="display:inline-block;margin:.5em;padding:.8em 1.2em;">' + a[0] + '</div>');
+                b.on('hover:focus', function () { lastFocused = b; scroll.update(b); });
                 b.on('hover:enter click', function () { openScreen(a[1], a[0], a[2]); });
                 menu.append(b);
             });
@@ -178,6 +181,7 @@
             var input = searchBox.find('input');
             input.val(search);
             var searchButton = $('<div class="selector full-start__button" style="display:inline-block;margin:.5em;padding:.8em 1.2em;">Найти</div>');
+            searchButton.on('hover:focus', function () { lastFocused = searchButton; scroll.update(searchButton); });
             searchButton.on('hover:enter click', function () {
                 var q = input.val();
                 if (q) {
@@ -214,6 +218,7 @@
                     scroll.append(grid);
                 }
                 var next = $('<div class="selector full-start__button" style="margin:1em;padding:1em;">Следующая страница →</div>');
+                next.on('hover:focus', function () { lastFocused = next; scroll.update(next); });
                 next.on('hover:enter click', function () {
                     var nextUrl = currentUrl.replace(/\/page\/\d+\/?$/, '').replace(/\/$/, '') + '/page/' + (page + 1) + '/';
                     openScreen(nextUrl, title + ' — ' + (page + 1), mode);
@@ -236,7 +241,30 @@
             load();
             return this.render();
         };
-        this.start = function () { refreshFocus(); };
+        this.start = function () {
+            Lampa.Controller.add('content', {
+                toggle: function () {
+                    Lampa.Controller.collectionSet(scroll.render());
+                    Lampa.Controller.collectionFocus(lastFocused || false, scroll.render());
+                },
+                left: function () {
+                    if (window.Navigator && Navigator.canmove('left')) Navigator.move('left');
+                    else Lampa.Controller.toggle('menu');
+                },
+                right: function () {
+                    if (window.Navigator && Navigator.canmove('right')) Navigator.move('right');
+                },
+                up: function () {
+                    if (window.Navigator && Navigator.canmove('up')) Navigator.move('up');
+                },
+                down: function () {
+                    if (window.Navigator && Navigator.canmove('down')) Navigator.move('down');
+                },
+                back: function () { Lampa.Activity.backward(); }
+            });
+            Lampa.Controller.toggle('content');
+            refreshFocus();
+        };
         this.stop = function () {};
         this.render = function () { return scroll.render(); };
         this.destroy = function () {
@@ -284,6 +312,7 @@
                     $('<div>').text(item.title || 'Видео').html() +
                     '</div><div class="full-start__details">Источник: ru.huyamba.name</div></div>');
                 var play = $('<div class="selector full-start__button" style="margin:1em 0;padding:1em 1.5em;">▶ Смотреть во встроенном плеере Lampa</div>');
+                play.on('hover:focus', function () { Lampa.Controller.collectionSet(scroll.render()); });
                 play.on('hover:enter click', function () { playFrom(html, 0); });
                 var descText = '';
                 var desc = doc.querySelector('meta[name="description"]');
