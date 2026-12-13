@@ -5,7 +5,7 @@
     window.huyamba_lampa_plugin = true;
 
     var BASE = 'https://ru.huyamba.name';
-    var VERSION = '1.0.3';
+    var VERSION = '1.0.4';
 
     function notify(text) {
         if (window.Lampa && Lampa.Noty) Lampa.Noty.show(text);
@@ -188,10 +188,19 @@
             net.silent(currentUrl, function (html) {
                 if (!alive) return;
                 self.activity.loader(false);
+                html = typeof html === 'string' ? html : String(html || '');
+                var probe = document.createElement('div');
+                probe.innerHTML = html;
+                var linksCount = probe.querySelectorAll('a[href]').length;
                 var items = extractItems(html, mode);
                 if (mode === 'categories') items = extractCategories(html);
+                var diag = $('<div class="card" style="padding:1em;margin:1em;white-space:normal;"></div>');
+                diag.text('Диагностика ХУЯМБА: ответ сайта получен. Размер страницы: ' + html.length +
+                    ' символов. Ссылок: ' + linksCount + '. Карточек распознано: ' + items.length +
+                    '. Раздел: ' + mode + '. Адрес: ' + currentUrl);
+                scroll.append(diag);
                 if (!items.length) {
-                    var empty = $('<div class="card" style="padding:2em;">Список не распознан. Возможно, сайт изменил разметку или заблокировал запросы.</div>');
+                    var empty = $('<div class="card" style="padding:2em;">Карточки не найдены. Пришлите фото строки «Диагностика ХУЯМБА».</div>');
                     scroll.append(empty);
                 } else {
                     var grid = $('<div style="padding:1em;display:flex;flex-wrap:wrap;align-items:flex-start;"></div>');
@@ -204,10 +213,13 @@
                     openScreen(nextUrl, title + ' — ' + (page + 1), mode);
                 });
                 scroll.append(next);
-            }, function () {
+            }, function (err) {
                 if (!alive) return;
                 self.activity.loader(false);
-                status('Не удалось загрузить сайт. Проверьте соединение или доступность домена.');
+                var message = 'Запрос не выполнен. Код: ' + (err && err.status ? err.status : 'неизвестен') +
+                    '. ' + (err && (err.statusText || err.message) ? (err.statusText || err.message) : '');
+                var diag = $('<div class="card" style="padding:2em;white-space:normal;"></div>').text(message);
+                scroll.append(diag);
             }, null, { dataType: 'text' });
         }
 
