@@ -48,6 +48,30 @@ public class MainActivity extends Activity {
                 new ByteArrayInputStream(new byte[0]));
     }
 
+    private void injectAdHidingScript(WebView view) {
+        String js = "(function(){"
+          + "if(window.__huyambaAdFilterInstalled)return;window.__huyambaAdFilterInstalled=true;"
+          + "var scan=function(){try{"
+          + "var els=document.querySelectorAll('body *');"
+          + "for(var i=0;i<els.length;i++){var e=els[i];if(!e||e.dataset.huyambaAdChecked==='1')continue;"
+          + "var s=getComputedStyle(e);if(s.position!=='fixed'&&s.position!=='sticky')continue;"
+          + "var r=e.getBoundingClientRect(),w=innerWidth,h=innerHeight;"
+          + "if(r.width<w*0.62||r.height<65||r.height>Math.min(340,h*0.55)||r.bottom<h-5||r.bottom>h+100)continue;"
+          + "if(e.querySelector('video')||e.tagName==='VIDEO')continue;"
+          + "var txt=((e.innerText||'')+' '+(e.getAttribute('class')||'')+' '+(e.id||'')).toLowerCase();"
+          + "var hasMedia=!!e.querySelector('iframe,img,a');"
+          + "var hasClose=!!e.querySelector('[aria-label*=close i],[title*=close i],button,[class*=close i],[class*=close i]');"
+          + "var adWords=/advert|реклам|online|photo|фото|знаком|click|promo|banner|adsby|ad-container/.test(txt);"
+          + "if(!hasMedia&&!hasClose&&!adWords)continue;"
+          + "var target=e;for(var p=0;p<3&&target.parentElement;p++){var ps=getComputedStyle(target.parentElement);"
+          + "if(ps.position==='fixed'||ps.position==='absolute')target=target.parentElement;else break;}"
+          + "target.style.setProperty('display','none','important');target.dataset.huyambaAdChecked='1';"
+          + "}}catch(x){}};"
+          + "scan();new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true,attributes:true});"
+          + "})();";
+        view.evaluateJavascript(js, null);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -98,6 +122,12 @@ public class MainActivity extends Activity {
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 if (isAdHost(request.getUrl().getHost())) return emptyResponse();
                 return super.shouldInterceptRequest(view, request);
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                injectAdHidingScript(view);
             }
 
             @Override
