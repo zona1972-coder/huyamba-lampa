@@ -74,8 +74,10 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 String host = request.getUrl().getHost();
-                return host != null && !host.equals("ru.huyamba.name")
-                        && !host.endsWith(".huyamba.name");
+                return host == null || !(host.equals("ru.huyamba.name")
+                        || host.endsWith(".huyamba.name")
+                        || host.equals("mamba.huyamba.icu")
+                        || host.endsWith(".huyamba.icu"));
             }
         });
 
