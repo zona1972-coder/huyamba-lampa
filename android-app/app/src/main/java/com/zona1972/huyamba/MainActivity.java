@@ -4,18 +4,21 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.Window;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.webkit.WebResourceError;
 import android.widget.FrameLayout;
 import android.widget.ProgressBar;
 import android.graphics.Color;
+import java.io.ByteArrayInputStream;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 
 public class MainActivity extends Activity {
     private WebView webView;
@@ -24,6 +27,26 @@ public class MainActivity extends Activity {
     private WebChromeClient.CustomViewCallback customViewCallback;
 
     private static final String HOME = "https://ru.huyamba.name/";
+    private static final Set<String> AD_HOSTS = new HashSet<>(Arrays.asList(
+            "doubleclick.net", "googlesyndication.com", "googleadservices.com",
+            "adservice.google.com", "adnxs.com", "popads.net", "popcash.net",
+            "exoclick.com", "trafficjunky.net", "juicyads.com", "clickadu.com",
+            "propellerads.com", "adsterra.com"
+    ));
+
+    private boolean isAdHost(String host) {
+        if (host == null) return false;
+        String h = host.toLowerCase();
+        for (String domain : AD_HOSTS) {
+            if (h.equals(domain) || h.endsWith("." + domain)) return true;
+        }
+        return false;
+    }
+
+    private WebResourceResponse emptyResponse() {
+        return new WebResourceResponse("text/plain", "UTF-8",
+                new ByteArrayInputStream(new byte[0]));
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -72,6 +95,12 @@ public class MainActivity extends Activity {
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                if (isAdHost(request.getUrl().getHost())) return emptyResponse();
+                return super.shouldInterceptRequest(view, request);
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 String host = request.getUrl().getHost();
                 return host == null || !(host.equals("ru.huyamba.name")
@@ -82,7 +111,6 @@ public class MainActivity extends Activity {
         });
 
         webView.setWebChromeClient(new WebChromeClient() {
-            // Suppress JavaScript-created popup windows (common ad popups).
             @Override
             public boolean onCreateWindow(WebView view, boolean isDialog,
                                           boolean isUserGesture, android.os.Message resultMsg) {
