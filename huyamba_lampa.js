@@ -5,7 +5,7 @@
     window.huyamba_lampa_plugin = true;
 
     var BASE = 'https://ru.huyamba.name';
-    var VERSION = '1.0.9';
+    var VERSION = '1.1.0';
 
     function proxyUrl(url) {
         url = String(url || '');
@@ -148,7 +148,7 @@
         function itemElement(item, kind) {
             var el = $('<div class="card selector" style="width:12.5em;margin:0 1em 1.5em 0;vertical-align:top;display:inline-block;">' +
                 '<div class="card__view" style="height:7.2em;background:#222;border-radius:.3em;overflow:hidden;">' +
-                (item.image ? '<img src="' + item.image.replace(/"/g, '&quot;') + '" style="width:100%;height:100%;object-fit:cover;">' : '') +
+                (item.image ? '<img src="' + proxyUrl(item.image).replace(/"/g, '&quot;') + '" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;">' : '') +
                 '</div><div class="card__title" style="white-space:normal;max-height:3em;overflow:hidden;">' +
                 $('<div>').text(item.title).html() + '</div></div>');
             el.on('hover:focus', function () { lastFocused = el; scroll.update(el); });
@@ -336,7 +336,9 @@
                 if (desc) descText = desc.getAttribute('content') || '';
                 var description = $('<div style="padding:1em;white-space:normal;">' +
                     $('<div>').text(descText).html() + '</div>');
-                scroll.append(heading).append(play).append(description);
+                scroll.append(heading);
+                scroll.append(play);
+                scroll.append(description);
                 var back = $('<div class="selector full-start__button" style="margin:1em;padding:1em;">Открыть страницу сайта</div>');
                 back.on('hover:enter click', function () {
                     if (Lampa.Platform && Lampa.Platform.openUrl) { Lampa.Platform.openUrl(item.url); return; }
