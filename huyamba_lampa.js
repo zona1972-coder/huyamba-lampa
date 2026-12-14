@@ -5,7 +5,7 @@
     window.huyamba_lampa_plugin = true;
 
     var BASE = 'https://ru.huyamba.name';
-    var VERSION = '1.1.1';
+    var VERSION = '1.1.2';
 
     function proxyUrl(url) {
         url = String(url || '');
@@ -222,15 +222,14 @@
                     var empty = $('<div class="card" style="padding:2em;">Карточки не найдены. Пришлите фото строки «Диагностика ХУЯМБА».</div>');
                     scroll.append(empty);
                 } else {
-                    var grid = $('<div style="padding:1em;display:flex;flex-wrap:wrap;align-items:flex-start;"></div>');
+                    var body = scroll.render().find('.scroll__body');
+                    body.addClass('items-cards');
                     var firstCard = false;
                     items.forEach(function (item) {
                         var card = itemElement(item, mode);
                         if (!firstCard) firstCard = card;
-                        grid.append(card);
+                        scroll.append(card);
                     });
-                    scroll.append(grid);
-                    refreshFocus(firstCard);
                 }
                 var next = $('<div class="selector full-start__button" style="margin:1em;padding:1em;">Следующая страница →</div>');
                 next.on('hover:focus', function () { lastFocused = next; scroll.update(next); });
@@ -239,7 +238,12 @@
                     openScreen(nextUrl, title + ' — ' + (page + 1), mode);
                 });
                 scroll.append(next);
-                if (!items.length) refreshFocus();
+                if (items.length) {
+                    refreshFocus(firstCard);
+                    setTimeout(function () {
+                        if (alive) refreshFocus(firstCard);
+                    }, 250);
+                } else refreshFocus();
             }, function (err) {
                 if (!alive) return;
                 self.activity.loader(false);
