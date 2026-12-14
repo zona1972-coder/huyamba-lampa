@@ -5,7 +5,7 @@
     window.huyamba_lampa_plugin = true;
 
     var BASE = 'https://ru.huyamba.name';
-    var VERSION = '1.1.2';
+    var VERSION = '1.1.3';
 
     function proxyUrl(url) {
         url = String(url || '');
@@ -119,6 +119,8 @@
         var net = new Lampa.Reguest();
         net.timeout(25000);
         var scroll = new Lampa.Scroll({ mask: true, over: true });
+        var html = $('<div class="huyamba-screen"></div>');
+        html.append(scroll.render(true));
         var alive = true;
         var page = object.page || 1;
         var currentUrl = object.target || (BASE + '/videos/');
@@ -128,7 +130,7 @@
         var lastFocused = false;
 
         function refreshFocus(preferred) {
-            var root = scroll.render();
+            var root = html;
             Lampa.Controller.collectionSet(root);
             var target = preferred || lastFocused || false;
             Lampa.Controller.collectionFocus(target, root);
@@ -222,14 +224,14 @@
                     var empty = $('<div class="card" style="padding:2em;">Карточки не найдены. Пришлите фото строки «Диагностика ХУЯМБА».</div>');
                     scroll.append(empty);
                 } else {
-                    var body = scroll.render().find('.scroll__body');
-                    body.addClass('items-cards');
+                    var grid = $('<div class="items-cards" style="padding:1em;display:flex;flex-wrap:wrap;align-items:flex-start;"></div>');
                     var firstCard = false;
                     items.forEach(function (item) {
                         var card = itemElement(item, mode);
                         if (!firstCard) firstCard = card;
-                        scroll.append(card);
+                        grid.append(card);
                     });
+                    scroll.append(grid);
                 }
                 var next = $('<div class="selector full-start__button" style="margin:1em;padding:1em;">Следующая страница →</div>');
                 next.on('hover:focus', function () { lastFocused = next; scroll.update(next); });
@@ -239,10 +241,11 @@
                 });
                 scroll.append(next);
                 if (items.length) {
+                    if (self.activity && self.activity.toggle) self.activity.toggle();
                     refreshFocus(firstCard);
                     setTimeout(function () {
                         if (alive) refreshFocus(firstCard);
-                    }, 250);
+                    }, 300);
                 } else refreshFocus();
             }, function (err) {
                 if (!alive) return;
@@ -273,8 +276,8 @@
         this.start = function () {
             Lampa.Controller.add('content', {
                 toggle: function () {
-                    Lampa.Controller.collectionSet(scroll.render());
-                    Lampa.Controller.collectionFocus(lastFocused || false, scroll.render());
+                    Lampa.Controller.collectionSet(html);
+                    Lampa.Controller.collectionFocus(lastFocused || false, html);
                 },
                 left: function () {
                     if (window.Navigator && Navigator.canmove('left')) Navigator.move('left');
@@ -295,11 +298,12 @@
             refreshFocus();
         };
         this.stop = function () {};
-        this.render = function () { return scroll.render(); };
+        this.render = function () { return html; };
         this.destroy = function () {
             alive = false;
             net.clear();
             scroll.destroy();
+            html.remove();
         };
     }
 
@@ -308,6 +312,9 @@
         var item = object.item || {};
         var net = new Lampa.Reguest();
         var scroll = new Lampa.Scroll({ mask: true, over: true });
+        var html = $('<div class="huyamba-detail"></div>');
+        html.append(scroll.render(true));
+        var playButton = false;
         var alive = true;
 
         function playFrom(html, depth) {
@@ -357,6 +364,10 @@
                     window.open(item.url, '_blank');
                 });
                 scroll.append(back);
+                playButton = play;
+                if (self.activity && self.activity.toggle) self.activity.toggle();
+                Lampa.Controller.collectionSet(html);
+                Lampa.Controller.collectionFocus(playButton, html);
             }, function () {
                 if (!alive) return;
                 self.activity.loader(false);
@@ -364,10 +375,26 @@
             }, null, { dataType: 'text' });
             return this.render();
         };
-        this.start = function () {};
+        this.start = function () {
+            Lampa.Controller.add('content', {
+                toggle: function () {
+                    Lampa.Controller.collectionSet(html);
+                    Lampa.Controller.collectionFocus(playButton || false, html);
+                },
+                left: function () {
+                    if (window.Navigator && Navigator.canmove('left')) Navigator.move('left');
+                    else Lampa.Controller.toggle('menu');
+                },
+                right: function () { if (window.Navigator) Navigator.move('right'); },
+                up: function () { if (window.Navigator) Navigator.move('up'); },
+                down: function () { if (window.Navigator) Navigator.move('down'); },
+                back: function () { Lampa.Activity.backward(); }
+            });
+            Lampa.Controller.toggle('content');
+        };
         this.stop = function () {};
-        this.render = function () { return scroll.render(); };
-        this.destroy = function () { alive = false; net.clear(); scroll.destroy(); };
+        this.render = function () { return html; };
+        this.destroy = function () { alive = false; net.clear(); scroll.destroy(); html.remove(); };
     }
 
     function init() {
