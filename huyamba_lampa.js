@@ -5,7 +5,7 @@
     window.huyamba_lampa_plugin = true;
 
     var BASE = 'https://ru.huyamba.name';
-    var VERSION = '1.1.3';
+    var VERSION = '1.1.4';
 
     function proxyUrl(url) {
         url = String(url || '');
@@ -85,13 +85,17 @@
     }
 
     function extractMedia(html) {
+        // Huyamba stream format observed in BWA:
+        // https://mamba.huyamba.icu/get_file/.../9056hd.mp4/?v-acctoken=...
         var patterns = [
-            /<source[^>]+src\s*=\s*["']([^"']+\.(?:m3u8|mp4|mpd)(?:\?[^"']*)?)["']/ig,
-            /<video[^>]+src\s*=\s*["']([^"']+\.(?:m3u8|mp4|mpd)(?:\?[^"']*)?)["']/ig,
-            /["'](?:file|src|url|hls|mp4|playlist)["']\s*:\s*["']([^"']+\.(?:m3u8|mp4|mpd)(?:\?[^"']*)?)["']/ig,
-            /(https?:\\?\/\\?\/[^"'\\\s<>]+\.(?:m3u8|mp4|mpd)(?:\?[^"'\\\s<>]*)?)/ig
+            /<source[^>]+src\s*=\s*["']([^"']+\.(?:m3u8|mp4|mpd)\/?(?:\?[^"']*)?)["']/ig,
+            /<video[^>]+src\s*=\s*["']([^"']+\.(?:m3u8|mp4|mpd)\/?(?:\?[^"']*)?)["']/ig,
+            /["'](?:file|src|url|hls|mp4|playlist)["']\s*:\s*["']([^"']+\.(?:m3u8|mp4|mpd)\/?(?:\?[^"']*)?)["']/ig,
+            /(https?:\\?\/\\?\/[^"'\\\s<>]+?\.(?:m3u8|mp4|mpd)\/?(?:\?[^"'\\\s<>]*)?)/ig,
+            /(https?:\\?\/\\?\/[^"'\\\s<>]*mamba\.huyamba\.icu\/get_file\/[^"'\\\s<>]+?\.mp4\/?(?:\?[^"'\\\s<>]*)?)/ig
         ];
         for (var p = 0; p < patterns.length; p++) {
+            patterns[p].lastIndex = 0;
             var match = patterns[p].exec(html);
             if (match && match[1]) return absolute(match[1]);
         }
@@ -321,7 +325,12 @@
             var media = extractMedia(html);
             if (media) {
                 if (Lampa.Player && Lampa.Player.play) {
-                    Lampa.Player.play({ url: media, title: item.title || 'ХУЯМБА', quality: 'auto' });
+                    Lampa.Player.play({
+                        url: media,
+                        title: item.title || 'ХУЯМБА',
+                        quality: 'auto',
+                        headers: { 'Referer': BASE + '/' }
+                    });
                 } else notify('В этой версии Lampa недоступен встроенный плеер.');
                 return;
             }
