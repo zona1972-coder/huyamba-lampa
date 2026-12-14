@@ -5,7 +5,7 @@
     window.huyamba_lampa_plugin = true;
 
     var BASE = 'https://ru.huyamba.name';
-    var VERSION = '1.1.0';
+    var VERSION = '1.1.1';
 
     function proxyUrl(url) {
         url = String(url || '');
@@ -127,10 +127,12 @@
         var search = object.search || '';
         var lastFocused = false;
 
-        function refreshFocus() {
+        function refreshFocus(preferred) {
             var root = scroll.render();
             Lampa.Controller.collectionSet(root);
-            Lampa.Controller.collectionFocus(lastFocused || false, root);
+            var target = preferred || lastFocused || false;
+            Lampa.Controller.collectionFocus(target, root);
+            if (target) scroll.update(target, true);
         }
 
         function status(text) {
@@ -151,7 +153,7 @@
                 (item.image ? '<img src="' + proxyUrl(item.image).replace(/"/g, '&quot;') + '" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;">' : '') +
                 '</div><div class="card__title" style="white-space:normal;max-height:3em;overflow:hidden;">' +
                 $('<div>').text(item.title).html() + '</div></div>');
-            el.on('hover:focus', function () { lastFocused = el; scroll.update(el); });
+            el.on('hover:focus', function () { lastFocused = el; scroll.update(el, true); });
             el.on('hover:enter click', function () {
                 if (kind === 'categories' || kind === 'models' || kind === 'photos') {
                     openScreen(item.url, item.title, kind === 'categories' ? 'videos' : kind);
@@ -221,8 +223,14 @@
                     scroll.append(empty);
                 } else {
                     var grid = $('<div style="padding:1em;display:flex;flex-wrap:wrap;align-items:flex-start;"></div>');
-                    items.forEach(function (item) { grid.append(itemElement(item, mode)); });
+                    var firstCard = false;
+                    items.forEach(function (item) {
+                        var card = itemElement(item, mode);
+                        if (!firstCard) firstCard = card;
+                        grid.append(card);
+                    });
                     scroll.append(grid);
+                    refreshFocus(firstCard);
                 }
                 var next = $('<div class="selector full-start__button" style="margin:1em;padding:1em;">Следующая страница →</div>');
                 next.on('hover:focus', function () { lastFocused = next; scroll.update(next); });
@@ -231,7 +239,7 @@
                     openScreen(nextUrl, title + ' — ' + (page + 1), mode);
                 });
                 scroll.append(next);
-                refreshFocus();
+                if (!items.length) refreshFocus();
             }, function (err) {
                 if (!alive) return;
                 self.activity.loader(false);
